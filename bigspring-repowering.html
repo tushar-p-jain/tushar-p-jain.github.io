@@ -5,18 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wind Repowering Study: Big Spring, Texas | Tushar P Jain</title>
 <meta name="description" content="Public-data demonstration: repowering layout design and energy yield assessment in YouWind, comparing three wind resource models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#101b21; --panel:#16252d; --text:#e8eef0; --muted:#9fb0b8; --rule:#24343c;
-  --link:#7cc4e8; --warn-bg:#3a2f12; --warn-text:#f3d98b;
-  --c-vortex:#5b9fe8; --c-gwa:#e8a05b; --c-wasp:#3fbf9f;
+  --paper:#F6F8F7; --ink:#14212B; --muted:#55656F; --line:#D3DBDF; --accent:#1C6B86;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --panel:#EDF2F1; --warn-bg:#fff3cd; --warn-text:#5c4a00;
+  --c-vortex:#1f5fbf; --c-gwa:#b85f0f; --c-wasp:#0f7a64;
 }
+@media (prefers-color-scheme: dark){
+  :root{ --paper:#0F1A21; --ink:#E8EEF0; --muted:#9AABB4; --line:#263540; --accent:#6FBBD3;
+    --panel:#16252d; --warn-bg:#3a2f12; --warn-text:#f3d98b;
+    --c-vortex:#5b9fe8; --c-gwa:#e8a05b; --c-wasp:#3fbf9f; }
+}
+:root{ --bg:var(--paper); --text:var(--ink); --rule:var(--line); --link:var(--accent); }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);
-  font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  font:17px/1.65 var(--sans)}
 main{max-width:720px;margin:0 auto;padding:40px 16px 80px}
-h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.2;margin:0}
 h1{font-size:clamp(28px,5vw,38px);margin:8px 0 6px}
 h2{font-size:24px;margin:48px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
 h3{font-size:18px;margin:24px 0 6px}
@@ -29,7 +40,7 @@ a{color:var(--link)}
 .lead{font-size:19px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
 .stat{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 12px}
-.stat b{display:block;font:600 26px Georgia,serif}
+.stat b{display:block;font:600 26px var(--serif)}
 .stat span{font-size:13px;color:var(--muted)}
 ol.steps{padding-left:22px;margin:0 0 10px}
 ol.steps li{margin-bottom:10px}
@@ -58,7 +69,7 @@ footer{margin-top:56px;color:var(--muted);font-size:14px}
 </head>
 <body>
 <main>
-<a class="back" href="index.html">&larr; Back to home</a>
+<a class="back" href="./">&larr; Back to home</a>
 
 <!-- ===== DELETE THIS BLOCK AND set PRELIM=false BELOW ONCE THE NUMBERS ARE FINAL ===== -->
 <div id="prelim" hidden><b>Preliminary numbers.</b> These were produced before the air-density adjustment was applied. Re-run, update the numbers in the DATA block at the bottom of this file, then set PRELIM = false.</div>
@@ -127,6 +138,13 @@ footer{margin-top:56px;color:var(--muted);font-size:14px}
   <li>The development area, setbacks and costs are illustrative, not permitting or lease values. Electrical design and finance are outside this demonstration.</li>
 </ul>
 
+<h2>What I would do next</h2>
+<ul class="plain">
+  <li>Run the energy-maximising optimisation and compare it with the wake-minimising layout.</li>
+  <li>Obtain on-site wind measurements to decide between the three wind models.</li>
+  <li>Include neighbouring parks and a blockage correction.</li>
+</ul>
+
 <footer>
   Data: USGS US Wind Turbine Database; Global Wind Atlas; VORTEX; Copernicus DEM. Software: YouWind, QGIS, PyWAsP. Map imagery from the YouWind basemap (Mapbox).
 </footer>
@@ -184,7 +202,7 @@ document.getElementById("results").innerHTML =
   const gw = (W-L-R)/maps.length, bw = 52;
   let s="";
   for(let t=0;t<=max;t+=max/4){
-    s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#24343c"/>`+
+    s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)"/>`+
        `<text class="muted" x="${L-6}" y="${y(t)+4}" text-anchor="end">${f0(t/1000)}</text>`;
   }
   s+=`<text class="muted" x="${L}" y="10">GWh/yr</text>`;
