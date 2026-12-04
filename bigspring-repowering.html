@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wind Repowering Study: Big Spring, Texas | Tushar P Jain</title>
+<meta name="description" content="Public-data demonstration: repowering layout design and energy yield assessment in YouWind, comparing three wind resource models.">
+<style>
+:root{
+  --bg:#101b21; --panel:#16252d; --text:#e8eef0; --muted:#9fb0b8; --rule:#24343c;
+  --link:#7cc4e8; --warn-bg:#3a2f12; --warn-text:#f3d98b;
+  --c-vortex:#5b9fe8; --c-gwa:#e8a05b; --c-wasp:#3fbf9f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,5vw,38px);margin:8px 0 6px}
+h2{font-size:24px;margin:48px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--link)}
+.back{font-size:15px;text-decoration:none}
+.sub{color:var(--muted);margin:0 0 18px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.tags li{font-size:13px;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:3px 11px}
+.lead{font-size:19px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 14px 12px}
+.stat b{display:block;font:600 26px Georgia,serif}
+.stat span{font-size:13px;color:var(--muted)}
+ol.steps{padding-left:22px;margin:0 0 10px}
+ol.steps li{margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0 6px}
+caption{text-align:left;color:var(--muted);font-size:13px;padding-bottom:6px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;color:var(--muted);font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.delta{color:var(--muted);font-size:12px;display:block}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;display:block;background:var(--panel)}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.note{background:var(--panel);border-left:3px solid var(--link);padding:12px 14px;border-radius:0 8px 8px 0;margin:18px 0}
+#prelim{background:var(--warn-bg);color:var(--warn-text);padding:10px 14px;border-radius:8px;margin:0 0 20px;font-size:14px}
+ul.plain{padding-left:20px;margin:0 0 14px}
+ul.plain li{margin-bottom:6px}
+#chart{width:100%;height:auto;display:block;margin:6px 0 4px}
+#chart text{fill:var(--text);font:12px -apple-system,Segoe UI,Roboto,sans-serif}
+#chart .muted{fill:var(--muted)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:0 0 10px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+footer{margin-top:56px;color:var(--muted);font-size:14px}
+@media (max-width:480px){th,td{padding:8px 4px;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="index.html">&larr; Back to home</a>
+
+<!-- ===== DELETE THIS BLOCK AND set PRELIM=false BELOW ONCE THE NUMBERS ARE FINAL ===== -->
+<div id="prelim" hidden><b>Preliminary numbers.</b> These were produced before the air-density adjustment was applied. Re-run, update the numbers in the DATA block at the bottom of this file, then set PRELIM = false.</div>
+
+<h1>Wind Repowering Study: Layout Design and Energy Yield Assessment</h1>
+<p class="sub">Big Spring, Texas &middot; public-data demonstration in YouWind &middot; December 2026</p>
+<ul class="tags">
+  <li>YouWind</li><li>QGIS</li><li>PyWAsP</li><li>Global Wind Atlas</li><li>VORTEX</li><li>Jensen wake model</li><li>P50 / P90</li>
+</ul>
+
+<p class="lead">I replaced a 1999 wind farm of 47 small turbines with 16 modern machines at the same total capacity, then tested how much the energy estimate depends on which wind resource model is used. <span id="finding"></span></p>
+
+<div class="stats" id="stats"></div>
+
+<h2>The question</h2>
+<p>Repowering replaces many small, old turbines with fewer, larger ones. The design question is how many turbines the available land can hold, how they should be arranged to limit wake losses, and how much confidence we can place in the energy estimate when no on-site wind measurements exist.</p>
+
+<h2>What I did</h2>
+<ol class="steps">
+  <li><b>Site and data.</b> Took the existing turbine positions from the public USGS US Wind Turbine Database: 43 turbines (42 &times; 0.66 MW Vestas V47 and one 1.65 MW unit). Four further turbines visible on satellite imagery were assumed to be 0.66 MW V47s, giving 47 turbines and 32.01 MW.</li>
+  <li><b>Development area.</b> Plotted the positions in QGIS and buffered them by 100 m to form five proxy patches. This is a stand-in for the unknown lease boundary, not a real land boundary.</li>
+  <li><b>Constraints.</b> Applied interim setbacks to roads, buildings, water and wetlands, scaled from tip height. Treated the roads to the existing turbines as internal access tracks rather than public roads.</li>
+  <li><b>Layout.</b> Selected a Vestas V120-2.0 MW turbine (120 m rotor, 70 m hub). The layout generator first returned 18 turbines (36 MW), above the 32.01 MW of the old farm, so I reduced it to 16 turbines (32 MW). I then ran the optimiser to minimise wake loss, keeping the closest spacing above 3 rotor diameters.</li>
+  <li><b>Wind resource.</b> Ran the same layout against three wind models: VORTEX, Global Wind Atlas, and a PyWAsP downscaled grid I generated for the site (100 m cells).</li>
+  <li><b>Results.</b> Jensen wake model, default availability and environmental losses, and P50/P90 energy for each wind model.</li>
+</ol>
+
+<h2>Results</h2>
+<table id="results"></table>
+<p style="font-size:13px;color:var(--muted)">Differences shown against the VORTEX case. Net energy includes the air-density adjustment (site density 1.09 kg/m³) and wake, availability and environmental losses. Electrical losses are not modelled.</p>
+
+<h3>Net energy, P50 and P90 (10-year)</h3>
+<div class="legend">
+  <span><i style="background:var(--c-vortex)"></i>VORTEX</span>
+  <span><i style="background:var(--c-gwa)"></i>Global Wind Atlas</span>
+  <span><i style="background:var(--c-wasp)"></i>PyWAsP</span>
+  <span>Dark bar = P50, light bar = P90</span>
+</div>
+<svg id="chart" role="img" aria-label="Bar chart of net P50 and P90 energy for the three wind models" viewBox="0 0 720 300"></svg>
+
+<div class="note"><b>Main finding.</b> <span id="finding2"></span> The choice of wind model moved the energy estimate by more than the tool's own stated uncertainty, which is why on-site measurement is the most valuable next step.</div>
+
+<h2>Figures</h2>
+<!-- Replace these image files with your own cropped screenshots in the images/ folder -->
+<figure><img src="images/fig1-old-vs-new-layout.png" alt="Map of the five development patches with old and new turbine positions" loading="lazy">
+<figcaption>Old turbine positions (black) and the 16-turbine repowered layout inside the five proxy patches.</figcaption></figure>
+<figure><img src="images/fig2-layout-generation.png" alt="YouWind generate turbine layout settings" loading="lazy">
+<figcaption>Layout generation settings: maximise capacity for a 5% wake-loss target, staggered grid, optimised orientation.</figcaption></figure>
+<figure><img src="images/fig3-wind-model-comparison.png" alt="Wind speed distributions for the three wind models" loading="lazy">
+<figcaption>Wind speed distributions at the site centre for the three wind models.</figcaption></figure>
+<figure><img src="images/fig4-energy-waterfall.png" alt="Waterfall chart from gross to net energy for each wind model" loading="lazy">
+<figcaption>From gross to net energy: wake, availability and environmental losses (the vertical axis does not start at zero).</figcaption></figure>
+
+<h2>Decisions I made</h2>
+<ul class="plain">
+  <li><b>Capacity-neutral design.</b> Capped the new park at the old farm's capacity (32 MW), so the comparison is about layout and wake, not about adding megawatts.</li>
+  <li><b>Wake objective first.</b> Optimised for minimum wake loss. Optimising for maximum energy was deferred because of long run times; that objective also sees how the wind varies across the site and could give a different layout.</li>
+  <li><b>Base case.</b> I would use VORTEX as the base case because it gives the lowest and therefore most conservative energy, and treat the other two as upside cases.</li>
+</ul>
+
+<h2>Limitations</h2>
+<ul class="plain">
+  <li>Public data only. Not client work and not affiliated with the farm's owner or operator.</li>
+  <li>The wind data are modelled. There are no on-site measurements and no calibration against real production.</li>
+  <li>The PyWAsP grid is built from the same Global Wind Atlas climate, so it is a sensitivity case, not an independent check.</li>
+  <li>The development area, setbacks and costs are illustrative, not permitting or lease values. Electrical design and finance are outside this demonstration.</li>
+</ul>
+
+<h2>What I would do next</h2>
+<ul class="plain">
+  <li>Run the energy-maximising optimisation and compare it with the wake-minimising layout.</li>
+  <li>Obtain on-site wind measurements to decide between the three wind models.</li>
+  <li>Include neighbouring parks and a blockage correction.</li>
+</ul>
+
+<footer>
+  Data: USGS US Wind Turbine Database; Global Wind Atlas; VORTEX; Copernicus DEM. Software: YouWind, QGIS, PyWAsP. Map imagery from the YouWind basemap (Mapbox).
+</footer>
+</main>
+
+<script>
+/* ================= DATA: edit only this block when numbers change ================= */
+const PRELIM = false;           // set to false when the numbers are final, then delete the yellow block above
+const maps = [
+  {name:"VORTEX",           color:"var(--c-vortex)", ws:7.49, gross:110303, wake:2.811, p50:100587, p90:90956,  cf:35.883},
+  {name:"Global Wind Atlas",color:"var(--c-gwa)",    ws:7.88, gross:120562, wake:2.690, p50:110077, p90:99537, cf:39.269},
+  {name:"PyWAsP",           color:"var(--c-wasp)",   ws:8.13, gross:126386, wake:2.065, p50:116138, p90:105017, cf:41.431}
+];
+const park = {turbines:16, mw:32.0, oldTurbines:47, oldMw:32.01};
+/* ================================================================================== */
+
+const f0 = n => Math.round(n).toLocaleString("en-US");
+const pct = (v,b) => { const d=(v/b-1)*100; return (d>=0?"+":"")+d.toFixed(1)+"%"; };
+const base = maps[0];
+
+if (PRELIM) document.getElementById("prelim").hidden = false;
+
+// stat tiles
+const spread = (maps[2].p50/base.p50-1)*100;
+document.getElementById("stats").innerHTML = [
+  [park.oldTurbines+" → "+park.turbines, "turbines, old farm to repowered"],
+  [park.mw.toFixed(0)+" MW", "capacity kept equal to the old farm"],
+  [(base.p50/1000).toFixed(0)+" GWh/yr", "net P50, VORTEX base case"],
+  ["+"+spread.toFixed(0)+"%", "PyWAsP vs VORTEX net energy"]
+].map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
+
+const txt = `Switching the wind model from VORTEX to PyWAsP changed net energy by ${pct(maps[2].p50,base.p50)} for the identical layout.`;
+document.getElementById("finding").textContent = txt;
+document.getElementById("finding2").textContent = txt + ` Global Wind Atlas sat in between at ${pct(maps[1].p50,base.p50)}.`;
+
+// results table
+const rows = [
+  ["Mean wind speed at hub height (m/s)", m=>m.ws.toFixed(2), m=>m===base?"":pct(m.ws,base.ws)],
+  ["Gross energy (GWh/yr)", m=>(m.gross/1000).toFixed(1), m=>m===base?"":pct(m.gross,base.gross)],
+  ["Wake loss (%)", m=>m.wake.toFixed(1), ()=>""],
+  ["Net capacity factor (%)", m=>m.cf.toFixed(1), ()=>""],
+  ["Net P50 (GWh/yr)", m=>(m.p50/1000).toFixed(1), m=>m===base?"":pct(m.p50,base.p50)],
+  ["Net P90, 10-year (GWh/yr)", m=>(m.p90/1000).toFixed(1), m=>m===base?"":pct(m.p90,base.p90)]
+];
+document.getElementById("results").innerHTML =
+ `<caption>Same 16-turbine layout, three wind models</caption><thead><tr><th></th>`+
+ maps.map(m=>`<th><span class="dot" style="background:${m.color}"></span>${m.name}</th>`).join("")+`</tr></thead><tbody>`+
+ rows.map(r=>`<tr><td>${r[0]}</td>`+maps.map(m=>`<td>${r[1](m)}${r[2](m)?`<span class="delta">${r[2](m)}</span>`:""}</td>`).join("")+`</tr>`).join("")+`</tbody>`;
+
+// chart (grouped bars, zero baseline)
+(function(){
+  const svg=document.getElementById("chart"), W=720,H=300,L=44,R=10,T=14,B=44;
+  const max = Math.ceil(Math.max(...maps.map(m=>m.p50))/20000)*20000;
+  const y = v => T + (H-T-B)*(1-v/max);
+  const gw = (W-L-R)/maps.length, bw = 52;
+  let s="";
+  for(let t=0;t<=max;t+=max/4){
+    s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="#24343c"/>`+
+       `<text class="muted" x="${L-6}" y="${y(t)+4}" text-anchor="end">${f0(t/1000)}</text>`;
+  }
+  s+=`<text class="muted" x="${L}" y="10">GWh/yr</text>`;
+  maps.forEach((m,i)=>{
+    const cx=L+gw*i+gw/2;
+    [["p50",1,-bw-3],["p90",0.5,3]].forEach(([k,op,dx])=>{
+      const x=cx+dx, v=m[k];
+      s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${y(0)-y(v)}" rx="3" fill="${m.color}" opacity="${op}"/>`+
+         `<text x="${x+bw/2}" y="${y(v)-6}" text-anchor="middle">${(v/1000).toFixed(1)}</text>`;
+    });
+    s+=`<text x="${cx}" y="${H-18}" text-anchor="middle">${m.name}</text>`;
+  });
+  svg.innerHTML=s;
+})();
+</script>
+</body>
+</html>
