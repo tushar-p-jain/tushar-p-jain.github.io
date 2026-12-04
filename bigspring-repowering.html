@@ -126,7 +126,7 @@ footer{margin-top:56px;color:var(--muted);font-size:14px}
 <h2>Decisions I made</h2>
 <ul class="plain">
   <li><b>Capacity-neutral design.</b> Capped the new park at the old farm's capacity (32 MW), so the comparison is about layout and wake, not about adding megawatts.</li>
-  <li><b>Wake objective first.</b> Optimised for minimum wake loss. Optimising for maximum energy was deferred because of long run times; that objective also sees how the wind varies across the site and could give a different layout.</li>
+  <li><b>Wake objective.</b> Optimised for minimum wake loss first and then optimised for maximum energy to see how the wind varies across the site and could give a different layout.</li>
   <li><b>Base case.</b> I would use VORTEX as the base case because it gives the lowest and therefore most conservative energy, and treat the other two as upside cases.</li>
 </ul>
 
@@ -136,13 +136,6 @@ footer{margin-top:56px;color:var(--muted);font-size:14px}
   <li>The wind data are modelled. There are no on-site measurements and no calibration against real production.</li>
   <li>The PyWAsP grid is built from the same Global Wind Atlas climate, so it is a sensitivity case, not an independent check.</li>
   <li>The development area, setbacks and costs are illustrative, not permitting or lease values. Electrical design and finance are outside this demonstration.</li>
-</ul>
-
-<h2>What I would do next</h2>
-<ul class="plain">
-  <li>Run the energy-maximising optimisation and compare it with the wake-minimising layout.</li>
-  <li>Obtain on-site wind measurements to decide between the three wind models.</li>
-  <li>Include neighbouring parks and a blockage correction.</li>
 </ul>
 
 <footer>
